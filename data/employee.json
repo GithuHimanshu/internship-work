@@ -1,0 +1,18 @@
+[
+    {
+        "employee_id": "EMP003",
+        "name": "Amit Kumar",
+        "department": "Finance",
+        "job_title": "Accountant",
+        "salary": 40000,
+        "email": "amit.kumar@example.com"
+    },
+    {
+        "employee_id": "EMP001",
+        "name": "Rahul Sharma",
+        "department": "IT",
+        "job_title": "Software Developer",
+        "salary": 45000.0,
+        "email": "rahul.sharma@gmail.com"
+    }
+]
