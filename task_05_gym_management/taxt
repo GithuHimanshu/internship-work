@@ -1,0 +1,80 @@
+alembic revision --autogenerate -m "add user table "
+alembic upgrade head
+uvicorn main:app --reload
+..\gymvenv\Scripts\activate
+from core.dependencies import require_roles
+python create_admin.py himanshu.admin@gmail.com
+
+@router.delete(
+    "/{member_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[Depends(require_roles("admin"))],
+)
+def delete_member(...):
+    ...
+
+gym-management/
+├── .env
+├── .gitignore
+├── requirements.txt
+├── alembic/                  # migrations (baad mein)
+└── app/
+    ├── main.py               # app start, router jodna
+    ├── core/
+    │   ├── config.py         # settings (.env)
+    │   ├── database.py       # DB connection + session
+    │   └── exceptions.py     # custom errors + handlers
+    ├── models/               # DB tables (SQLAlchemy)
+    │   ├── base.py
+    │   ├── member.py
+    │   ├── trainer.py
+    │   ├── plan.py
+    │   ├── membership.py
+    │   └── attendance.py
+    ├── schemas/              # request/response validation (Pydantic)
+    │   ├── common.py
+    │   ├── member.py
+    │   └── ...
+    ├── services/             # business logic (asli kaam yahan)
+    │   ├── member_service.py
+    │   └── ...
+    ├── routers/              # API endpoints (sirf request/response)
+    │   ├── members.py
+    │   └── ...
+    ├── integrations/         # FUTURE: bahari services
+    │   ├── redis_client.py
+    │   └── payment_gateway.py
+    └── utils/
+        └── pagination.py
+
+
+5. API Endpoints
+
+Base: /api/v1.
+
+Members
+Method	Endpoint	Kaam
+POST	/members	Naya member
+GET	/members	List (pagination + search ?search=rahul&page=1&limit=10)
+GET	/members/{id}	Ek member ki detail
+PATCH	/members/{id}	Partial update
+DELETE	/members/{id}	Soft delete (is_active=false)
+
+Trainers
+POST /trainers	GET /trainers	GET /trainers/{id}	PATCH /trainers/{id}	DELETE /trainers/{id}
+Plans
+POST /plans	GET /plans	GET /plans/{id}	PATCH /plans/{id}	DELETE /plans/{id}
+
+Memberships
+Method	Endpoint	Kaam
+POST	/memberships	Member ko plan assign (end_date auto calculate)
+GET	/members/{id}/memberships	Member ki membership history
+GET	/memberships/expiring?days=7	Jo 7 din mein expire honge
+PATCH	/memberships/{id}/cancel	Membership cancel
+
+Attendance
+Method	Endpoint	Kaam
+POST	/attendance/check-in	Body: {member_id}
+POST	/attendance/check-out	Body: {member_id}
+GET	/attendance?date=2026-11-24	Us din ki attendance
+GET	/members/{id}/attendance	Member ki history

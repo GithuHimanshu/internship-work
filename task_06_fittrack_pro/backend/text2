@@ -1,0 +1,116 @@
+python -c "import secrets; print(secrets.token_urlsafe(64))"
+
+Register member POST /api/v1/auth/register Public
+Login placeholder POST /api/v1/auth/login Public
+Current profile GET /api/v1/users/me Authenticated
+Create trainer POST /api/v1/trainers Admin
+Get trainers GET /api/v1/trainers Admin
+Get trainer GET /api/v1/trainers/{trainer_id} Admin
+Update trainer PATCH /api/v1/trainers/{trainer_id} Admin
+Deactivate trainer PATCH /api/v1/trainers/{trainer_id}/deactivate Admin
+Create member POST /api/v1/members Public
+Get members GET /api/v1/members Admin/Trainer
+Get member GET /api/v1/members/{member_id} Admin/Trainer
+Update member PATCH /api/v1/members/{member_id} Admin
+Assign trainer PATCH /api/v1/members/{member_id}/assign-trainer Admin
+Unassign trainer PATCH /api/v1/members/{member_id}/unassign-trainer Admin
+Health check GET /health
+
+fittrack-pro-backend/
+├── README.md
+├── requirements.txt
+├── .env.example
+└── app/
+├── main.py
+├── database.py
+├── models.py
+├── core/
+│ ├── config.py
+│ ├── exceptions.py
+│ ├── responses.py
+│ └── security.py
+├── schemas/
+│ ├── common.py
+│ ├── user.py
+│ ├── member.py
+│ └── trainer.py
+├── api/
+│ ├── deps.py
+│ ├── auth.py
+│ ├── users.py
+│ ├── members.py
+│ └── trainers.py
+└── services/
+├── auth_service.py
+├── member_service.py
+└── trainer_service.py
+
+        fittrack-portal/
+
+├── public/ # Static files: logo, icons, images
+├── src/
+│ ├── app/ # Sirf routing aur layouts
+│ │ ├── (auth)/ # Route group: URL mein "auth" nahi aata
+│ │ │ ├── login/page.tsx
+│ │ │ ├── register/page.tsx
+│ │ │ └── layout.tsx
+│ │ ├── (member)/ # Member portal ke pages
+│ │ │ ├── overview/page.tsx
+│ │ │ ├── my-classes/page.tsx
+│ │ │ ├── community/page.tsx
+│ │ │ └── layout.tsx # TopNav yahan lagta hai
+│ │ ├── (admin)/
+│ │ │ ├── members/page.tsx
+│ │ │ ├── trainers/page.tsx
+│ │ │ └── layout.tsx
+│ │ ├── api/ # Sirf zaroorat ho to (BFF/proxy)
+│ │ ├── layout.tsx # Root layout
+│ │ ├── loading.tsx
+│ │ ├── error.tsx
+│ │ ├── not-found.tsx
+│ │ └── globals.css
+│ │
+│ ├── features/ # Business logic, feature ke hisaab se
+│ │ ├── auth/
+│ │ │ ├── components/ # LoginForm, RegisterForm
+│ │ │ ├── hooks/ # useLogin, useSession
+│ │ │ ├── services/ # auth.api.ts
+│ │ │ ├── schemas/ # Zod validation
+│ │ │ └── types.ts
+│ │ ├── dashboard/
+│ │ │ ├── components/ # GreetingHero, WeeklyProgressCard, CoachNoteCard
+│ │ │ ├── services/dashboard.api.ts
+│ │ │ └── types.ts
+│ │ ├── members/
+│ │ │ ├── components/ # MembersTable, MemberForm, AssignTrainerModal
+│ │ │ ├── hooks/
+│ │ │ ├── services/members.api.ts
+│ │ │ ├── schemas/
+│ │ │ └── types.ts
+│ │ ├── trainers/
+│ │ └── classes/
+│ │
+│ ├── components/ # Poore project mein reuse hone wale
+│ │ ├── ui/ # Button, Input, Card, Badge, Modal, Skeleton
+│ │ ├── layout/ # TopNav, Sidebar, Footer
+│ │ └── common/ # EmptyState, ErrorState, Pagination, DataTable
+│ │
+│ ├── lib/ # Shared utilities
+│ │ ├── api-client.ts # fetch wrapper: auth header + envelope parsing
+│ │ ├── auth.ts # token/session helpers
+│ │ ├── utils.ts # cn(), formatters
+│ │ └── constants.ts
+│ │
+│ ├── hooks/ # Global hooks: useDebounce, usePagination
+│ ├── providers/ # QueryProvider, AuthProvider, ThemeProvider
+│ ├── types/ # Global types: ApiResponse<T>, Pagination
+│ ├── config/ # env.ts, routes.ts, site.ts
+│ ├── styles/ # Tailwind tokens, fonts
+│ ├── mocks/ # Dev mock data
+│ └── middleware.ts # Route protection aur role redirect
+│
+├── .env.example
+├── next.config.ts
+├── tailwind.config.ts
+├── tsconfig.json
+└── package.json

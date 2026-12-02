@@ -1,0 +1,5 @@
+import { WorkspaceInfoPage } from '@/components/dashboard/workspace-info-page'
+
+export default function ClassesPage() {
+  return <WorkspaceInfoPage section="classes" />
+}

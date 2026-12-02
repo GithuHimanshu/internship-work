@@ -1,0 +1,5 @@
+ pyjwt "pwdlib[argon2]" alembic
+  alembic init alembic                  pip install alembic 
+  pip install python-dotenv sqlalchemy psycopg2 
+  pip freeze > requirements.txt                                             
+pip install "fastapi[standard]" sqlalchemy "psycopg[binary]" python-dotenvT

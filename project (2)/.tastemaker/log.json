@@ -1,0 +1,12 @@
+[
+  {
+    "date": "2026-11-28",
+    "page": "landing",
+    "macrostructure": "Product Demo / Workbench",
+    "nav": "N1",
+    "hero": "H2",
+    "footer": "Ft1",
+    "knobs": "hero=split/left-bias/real-owner-capture; features=F6/workflow-rows; close=C2",
+    "brief": "Forme gym management product preview"
+  }
+]

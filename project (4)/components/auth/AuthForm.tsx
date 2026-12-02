@@ -1,0 +1,114 @@
+"use client";
+
+import Link from "next/link";
+import { useState, type FormEvent } from "react";
+import { Activity, ArrowLeft, ArrowRight, CheckCircle2, Eye, EyeOff, LockKeyhole, Sparkles } from "lucide-react";
+import { submitLogin, submitSignup } from "@/lib/auth-api";
+
+type Mode = "login" | "signup";
+
+const inputClassName = "h-12 w-full rounded-xl border border-white/10 bg-white/[0.045] px-4 text-[15px] text-white outline-none transition duration-200 placeholder:text-white/35 hover:border-white/20 focus:border-[#b4f179] focus:bg-white/[0.07] focus:ring-4 focus:ring-[#b4f179]/10";
+
+export default function AuthForm({ mode }: { mode: Mode }) {
+  const isSignup = mode === "signup";
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setMessage("");
+    setErrors({});
+    const form = new FormData(event.currentTarget);
+    const values = {
+      name: String(form.get("name") || "").trim(),
+      email: String(form.get("email") || "").trim(),
+      password: String(form.get("password") || ""),
+      role: "member",
+    };
+    setBusy(true);
+    try {
+      if (isSignup) await submitSignup(values);
+      else await submitLogin({ email: values.email, password: values.password, role: "member" });
+      setMessage("You’re all set. Your gym will confirm your access shortly.");
+    } catch (error) {
+      if (error && typeof error === "object" && "validation" in error) {
+        const details = (error as { validation: Record<string, string> }).validation;
+        setErrors(details);
+      } else {
+        setMessage("Your form is ready. Connect your gym API to enable account access.");
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function fieldError(name: string) {
+    return errors[name] ? <p id={`${name}-error`} className="mt-2 text-sm text-rose-300">{errors[name]}</p> : null;
+  }
+
+  return (
+    <main className="auth-shell relative flex min-h-screen flex-col overflow-hidden bg-[#090d0b] text-white selection:bg-[#b4f179]/30">
+      <div aria-hidden="true" className="auth-glow pointer-events-none absolute inset-0" />
+      <header className="relative z-10 flex items-center justify-between px-5 py-5 sm:px-8 lg:px-12">
+        <Link href="/" className="group inline-flex items-center gap-2.5 rounded-lg text-lg font-semibold tracking-[-.06em] transition-opacity hover:opacity-80" aria-label="Forme home">
+          <span className="grid size-9 place-items-center rounded-xl bg-[#b4f179] text-[#10170c] shadow-[0_0_28px_rgba(180,241,121,.18)]"><Activity size={19} strokeWidth={2.4} /></span>
+          forme<span className="-ml-2 text-[#b4f179]">.</span>
+        </Link>
+        <Link href="/" className="inline-flex items-center gap-2 rounded-full border border-white/10 px-4 py-2 text-sm text-white/65 transition hover:border-white/25 hover:text-white"><ArrowLeft size={15} /> Home</Link>
+      </header>
+
+      <div className="relative z-10 grid flex-1 items-center gap-10 px-5 pb-12 pt-5 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(390px,480px)] lg:gap-16 lg:px-12 lg:pb-16 xl:mx-auto xl:w-full xl:max-w-[1440px] xl:px-20">
+        <section className="hidden max-w-xl lg:block">
+          <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[.035] px-3 py-1.5 text-[11px] font-medium uppercase tracking-[.2em] text-[#b4f179]"><Sparkles size={13} /> Stronger starts here</p>
+          <h1 className="max-w-lg text-6xl font-semibold leading-[.99] tracking-[-.065em] xl:text-7xl">Make room for your <span className="text-[#b4f179]">strongest</span> self.</h1>
+          <p className="mt-6 max-w-md text-base leading-7 text-white/55">One calm place for your membership, classes, and the progress you’re proud of.</p>
+          <div className="mt-12 flex items-center gap-3 text-sm text-white/45"><span className="grid size-9 place-items-center rounded-full border border-white/10 bg-white/[.04]"><LockKeyhole size={15} /></span> Your training, thoughtfully organized.</div>
+        </section>
+
+        <section className="auth-card mx-auto w-full max-w-[480px] rounded-[28px] border border-white/[.09] bg-[#101512]/90 p-6 shadow-[0_28px_100px_rgba(0,0,0,.42)] backdrop-blur-xl sm:p-9">
+          <p className="text-xs font-semibold uppercase tracking-[.18em] text-[#b4f179]">Member access</p>
+          <h2 className="mt-3 text-[34px] font-semibold leading-tight tracking-[-.055em] sm:text-[38px]">{isSignup ? "Your next chapter." : "Good to see you."}</h2>
+          <p className="mt-2 text-sm leading-6 text-white/50">{isSignup ? "Create your member profile and get moving." : "Sign in to pick up where you left off."}</p>
+
+          <form className="mt-7 flex flex-col gap-4" onSubmit={handleSubmit} noValidate>
+            {isSignup && <div>
+              <label htmlFor="name" className="mb-2 block text-[13px] font-medium text-white/75">Full name</label>
+              <input id="name" name="name" autoComplete="name" placeholder="Your first and last name" required minLength={2} maxLength={80} aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? "name-error" : undefined} className={inputClassName} />
+              {fieldError("name")}
+            </div>}
+            <div>
+              <label htmlFor="email" className="mb-2 block text-[13px] font-medium text-white/75">Email address</label>
+              <input id="email" name="email" type="email" autoComplete="email" placeholder="you@example.com" required aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? "email-error" : undefined} className={inputClassName} />
+              {fieldError("email")}
+            </div>
+            {isSignup && <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="phone" className="mb-2 block text-[13px] font-medium text-white/75">Phone number</label>
+                <input id="phone" name="phone" type="tel" autoComplete="tel" inputMode="tel" placeholder="(555) 000-0000" className={inputClassName} />
+              </div>
+              <div>
+                <label htmlFor="dateOfBirth" className="mb-2 block text-[13px] font-medium text-white/75">Date of birth</label>
+                <input id="dateOfBirth" name="dateOfBirth" type="date" autoComplete="bday" className={`${inputClassName} [color-scheme:dark]`} />
+              </div>
+            </div>}
+            <div>
+              <label htmlFor="password" className="mb-2 block text-[13px] font-medium text-white/75">Password</label>
+              <div className="relative">
+                <input id="password" name="password" type={showPassword ? "text" : "password"} autoComplete={isSignup ? "new-password" : "current-password"} placeholder={isSignup ? "At least 8 characters" : "Enter your password"} required minLength={8} maxLength={128} aria-invalid={Boolean(errors.password)} aria-describedby={errors.password ? "password-error" : undefined} className={`${inputClassName} pr-12`} />
+                <button type="button" onClick={() => setShowPassword((value) => !value)} className="absolute inset-y-0 right-0 inline-flex w-12 items-center justify-center rounded-r-xl text-white/45 transition hover:text-white focus-visible:text-white" aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword}>{showPassword ? <EyeOff size={17} /> : <Eye size={17} />}</button>
+              </div>
+              {fieldError("password")}
+            </div>
+            {message && <p role="status" className="flex items-start gap-2 rounded-xl border border-[#b4f179]/15 bg-[#b4f179]/[.07] px-4 py-3 text-sm leading-5 text-[#d7f5b7]"><CheckCircle2 size={17} className="mt-0.5 shrink-0" />{message}</p>}
+            <button type="submit" disabled={busy} className="group mt-2 inline-flex h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[#b4f179] px-5 font-semibold text-[#10170c] shadow-[0_8px_28px_rgba(180,241,121,.12)] transition duration-200 hover:-translate-y-0.5 hover:bg-[#c5f59a] hover:shadow-[0_12px_34px_rgba(180,241,121,.22)] active:translate-y-0 disabled:cursor-wait disabled:opacity-65">{busy ? "Please wait…" : isSignup ? "Create member account" : "Sign in to your account"}<ArrowRight size={17} className="transition-transform group-hover:translate-x-1" /></button>
+          </form>
+          <p className="mt-6 text-center text-sm text-white/50">{isSignup ? "Already a member?" : "New to Forme?"} <Link href={isSignup ? "/login" : "/signup"} className="font-semibold text-[#c4f59a] underline-offset-4 transition hover:text-white hover:underline">{isSignup ? "Sign in" : "Create an account"}</Link></p>
+          <p className="mt-5 flex items-center justify-center gap-1.5 text-center text-xs text-white/35"><LockKeyhole size={12} /> Member access secured by your gym.</p>
+        </section>
+      </div>
+      <footer className="relative z-10 flex flex-col items-center justify-between gap-2 border-t border-white/[.06] px-5 py-4 text-[11px] text-white/35 sm:flex-row sm:px-8 lg:px-12"><span>© {new Date().getFullYear()} Forme. Train well. Live well.</span><span>Made for your next personal best.</span></footer>
+    </main>
+  );
+}
