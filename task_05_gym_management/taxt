@@ -1,11 +1,17 @@
-alembic revision --autogenerate -m "add  table update "
+alembic revision --autogenerate -m "add user table "
 alembic upgrade head
 uvicorn main:app --reload
 ..\gymvenv\Scripts\activate
 from core.dependencies import require_roles
 python create_admin.py himanshu.admin@gmail.com
-pnpm add axios   pnpm add joi   
 
+@router.delete(
+    "/{member_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[Depends(require_roles("admin"))],
+)
+def delete_member(...):
+    ...
 
 gym-management/
 ├── .env
